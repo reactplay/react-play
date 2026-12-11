@@ -21,6 +21,21 @@ describe('ParseQuery', () => {
     });
   });
 
+  it('decodes "+" as a space and "%2B" as a plus sign', () => {
+    expect(ParseQuery('text=react+hooks')).toEqual({ text: 'react hooks' });
+    expect(ParseQuery('text=c%2B%2B')).toEqual({ text: 'c++' });
+  });
+
+  it('parses the query strings built by the search box', () => {
+    ['react hooks', 'c++', '100%', 'a&b=c'].forEach((text) => {
+      expect(ParseQuery(`?${new URLSearchParams({ text }).toString()}`)).toEqual({ text });
+    });
+  });
+
+  it('does not throw on a malformed percent sequence', () => {
+    expect(ParseQuery('?text=100%')).toEqual({ text: '100%' });
+  });
+
   it('handles empty value for a key', () => {
     expect(ParseQuery('key=')).toEqual({ key: '' });
   });

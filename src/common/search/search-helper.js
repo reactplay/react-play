@@ -4,12 +4,12 @@ export const ParseQuery = (queryString) => {
   if (!queryString) {
     return undefined;
   }
-  var query = {};
-  var pairs = (queryString[0] === '?' ? queryString.substr(1) : queryString).split('&');
-  for (var i = 0; i < pairs.length; i++) {
-    var pair = pairs[i].split('=');
-    query[decodeURIComponent(pair[0])] = decodeURIComponent(pair[1] || '');
-  }
+  // URLSearchParams decodes "+" as a space and doesn't throw on a malformed
+  // percent sequence (e.g. a "%" typed in the address bar), unlike decodeURIComponent
+  const query = {};
+  new URLSearchParams(queryString).forEach((value, key) => {
+    query[key] = value;
+  });
 
   return query;
 };
