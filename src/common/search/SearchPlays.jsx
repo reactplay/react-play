@@ -19,9 +19,7 @@ const SearchPlays = ({ reset, query, onChange }) => {
     if (reset.search) {
       resetSearchField();
     }
-    const text = query && query?.text ? query.text.split('+').join(' ') : '';
-
-    setSearchText(decodeURIComponent(text));
+    setSearchText(query?.text || '');
   }, [query]);
 
   // handleSearch function that passes the event handler into lodash's debounce function to add a delay of 500s after change in searchbar value and display search results.

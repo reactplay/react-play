@@ -165,17 +165,15 @@ export const getPlaysByFilter = async (filter, sortBy) => {
               operator: 'or',
               conditions: []
             };
-            const text = obj.split('+').join(' ');
-
             local_cond_clause.conditions.push({
               field: 'name',
               operator: 'ilike',
-              value: `%${text}%`
+              value: `%${obj}%`
             });
             local_cond_clause.conditions.push({
               field: 'description',
               operator: 'ilike',
-              value: `%${text}%`
+              value: `%${obj}%`
             });
             filter_object.clause.conditions.push({ clause: local_cond_clause });
           } else {

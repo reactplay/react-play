@@ -58,9 +58,7 @@ const FilterPlays = ({ onChange, query }) => {
     const newFormData = {};
     FIELD_TEMPLATE.forEach((template) => {
       if (template.datafield === 'text') {
-        const text = query && query.text ? query.text.split('+').join(' ') : '';
-
-        newFormData['text'] = decodeURIComponent(text);
+        newFormData['text'] = query?.text || '';
       } else {
         if (query[template.datafield]) {
           newFormData[template.datafield] = [];
