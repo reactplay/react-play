@@ -15,6 +15,7 @@ import { getPlaysByFilter } from 'common/services/plays';
 const PlayList = () => {
   const [randomPlay, setRandomPlay] = useState({});
   const [loading, setLoading] = useState();
+  const [loadError, setLoadError] = useState(false);
   const [plays, setPlays] = useState();
   const [isFiltered, setIsFiltered] = useState(false);
   const [sortBy, setSortBy] = useState(localStorage.getItem('sortByPlay') || 'Newest');
@@ -32,12 +33,22 @@ const PlayList = () => {
   useEffect(() => {
     const getPlays = async () => {
       setLoading(true);
+      setLoadError(false);
       const parsedQuery = ParseQuery(location.search);
       let translatedQuery;
       if (parsedQuery) {
         translatedQuery = QueryDBTranslator(parsedQuery);
       }
-      const res = await getPlaysByFilter(translatedQuery, sortBy);
+      let res;
+      try {
+        res = await getPlaysByFilter(translatedQuery, sortBy);
+      } catch (error) {
+        // The request failed (e.g. a network error): show an error instead of the loader forever
+        setLoadError(true);
+        setLoading(false);
+
+        return;
+      }
       const foundPlays = [];
       if (res) {
         res.forEach((res_play) => {
@@ -74,6 +85,22 @@ const PlayList = () => {
 
   if (loading) {
     return <Loader />;
+  }
+
+  if (loadError) {
+    return (
+      <div className="play-not-found">
+        <ImageOops className="play-not-found-image" />
+        <p className="page-404-lead">Couldn&apos;t load the plays</p>
+        <p className="page-404-desc">
+          Please check your connection and{' '}
+          <a className="underline" href={`/plays${location.search}`}>
+            try again
+          </a>
+          .
+        </p>
+      </div>
+    );
   }
 
   if (plays?.length === 0) {

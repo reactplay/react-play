@@ -56,7 +56,7 @@ const CreatePlay = () => {
   const fetchPlayInfo = async () => {
     if (isEditPlay) {
       try {
-        const res = await submit(FetchPlaysBySlugAndUser(decodeURI(playname), decodeURI(username)));
+        const res = await submit(FetchPlaysBySlugAndUser(playname, username));
         if (!res.length) throw new Error('Play Not Found');
         const data = res[0];
         const checkPlayOwenership = data?.user?.id === userData?.id;

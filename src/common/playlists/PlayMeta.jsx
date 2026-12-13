@@ -62,7 +62,9 @@ function PlayMeta() {
   }, []);
 
   useEffect(() => {
-    submit(FetchPlaysBySlugAndUser(decodeURI(playname), decodeURI(username)))
+    // useParams() already decodes the route params; decoding them again throws
+    // "URI malformed" on a "%" (e.g. /plays/user/100%25)
+    submit(FetchPlaysBySlugAndUser(playname, username))
       .then((res) => {
         const play_obj = res[0];
         play_obj.title_name = toTitleCaseTrimmed(play_obj.name);
