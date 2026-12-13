@@ -5,7 +5,7 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@faker-js/faker": "^8.4.1",
+    "@faker-js/faker": "^10.5.0",
     "@giscus/react": "^2.4.0",
     "@mui/icons-material": "^5.18.0",
     "@mui/joy": "5.0.0-beta.10",
@@ -32,7 +32,7 @@
     "html-to-image": "^1.11.13",
     "html2canvas": "^1.4.1",
     "json-graphql-parser": "^0.1.9",
-    "jspdf": "^2.5.2",
+    "jspdf": "^4.2.1",
     "leaflet": "^1.9.4",
     "lodash": "^4.18.1",
     "lodash.memoize": "^4.1.2",
