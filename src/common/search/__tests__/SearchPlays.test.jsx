@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { SearchContextProvider } from '../search-context';
 import SearchPlays from '../SearchPlays';
 import { ParseQuery } from '../search-helper';
@@ -29,5 +29,33 @@ describe('SearchPlays', () => {
   it('shows an empty input without a search text', () => {
     renderSearchPlays('');
     expect(screen.getByTestId('plays-search-box-input-field')).toHaveValue('');
+  });
+
+  it('searches once after the user stops typing', () => {
+    jest.useFakeTimers();
+    try {
+      const onChange = jest.fn();
+      render(
+        <SearchContextProvider value={{ setSearchTerm: () => {} }}>
+          <SearchPlays query={{}} reset={{}} onChange={onChange} />
+        </SearchContextProvider>
+      );
+      const input = screen.getByTestId('plays-search-box-input-field');
+      for (const text of ['r', 're', 'rea', 'reac', 'react']) {
+        fireEvent.change(input, { target: { value: text } });
+        act(() => {
+          jest.advanceTimersByTime(100);
+        });
+      }
+      expect(onChange).not.toHaveBeenCalled();
+
+      act(() => {
+        jest.advanceTimersByTime(500);
+      });
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith({ text: 'react' });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
