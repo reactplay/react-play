@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { submit } from '../services/request';
 import { FetchPlayCountByUser } from 'common/services/request/query/fetch-leaderboard-data';
 import TopPlayCreatorOfTheMonth from './TopPlayCreatorOfTheMonth';
 import TopPlayCreators from './TopPlayCreators';
 import { Watch } from 'react-loader-spinner';
-import { groupBy } from 'lodash';
-import { format, lastDayOfMonth } from 'date-fns';
+import { getMonthRange, getTopPlayCreatorOfTheMonth, getTopPlayCreators } from './leaderboardData';
 import './leaderBoard.css';
 
 const LeaderBoard = () => {
@@ -13,35 +12,6 @@ const LeaderBoard = () => {
   const [topContributorOfTheMonth, updateTopContributorOfTheMonth] = useState([]);
   const [publishedPlays, updatePublishedPlays] = useState([]);
   const { getAllPlaysByUser, getAllPlaysByUserByMonth } = FetchPlayCountByUser;
-
-  const formatData = useCallback((data, monthlyContribution = false) => {
-    const formattedData = [];
-    const finalData = [];
-    const filteredData = data.filter((d) => publishedPlays.includes(d.slug));
-    filteredData.map((d) => {
-      formattedData.push({
-        created_at: d.created_at,
-        displayName: d.user.displayName,
-        avatarUrl: d.user.avatarUrl
-      });
-    });
-    const groupByUser = groupBy(formattedData, 'displayName');
-    Object.values(groupByUser).map((v) =>
-      finalData.push({
-        displayName: v[0].displayName,
-        avatarUrl: v.map((t) => t.avatarUrl)[0],
-        count: v.length,
-        created_at: v[0].created_at
-      })
-    );
-    const sortByCount = finalData.sort((a, b) => b.count - a.count);
-    if (monthlyContribution) {
-      // once the data being sorted based on created date, will pick the first one.
-      return sortByCount.sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
-    }
-
-    return sortByCount.slice(0, 10);
-  });
 
   useEffect(() => {
     async function fetchData() {
@@ -55,14 +25,13 @@ const LeaderBoard = () => {
   useEffect(() => {
     async function fetchTopContributors() {
       const data = await submit(getAllPlaysByUser());
-      updateTop10Contributors(formatData(data));
+      updateTop10Contributors(getTopPlayCreators(data, publishedPlays));
     }
 
     async function fetchTopContributorOfTheMonth() {
-      const firstDateOfMonth = format(new Date(), 'yyyy-MM-01');
-      const lastDateOfMonth = format(lastDayOfMonth(new Date()), 'yyyy-MM-dd');
-      const data = await submit(getAllPlaysByUserByMonth(firstDateOfMonth, lastDateOfMonth));
-      updateTopContributorOfTheMonth(formatData(data, true));
+      const { from, to } = getMonthRange(new Date());
+      const data = await submit(getAllPlaysByUserByMonth(from, to));
+      updateTopContributorOfTheMonth(getTopPlayCreatorOfTheMonth(data, publishedPlays));
     }
 
     fetchTopContributors();

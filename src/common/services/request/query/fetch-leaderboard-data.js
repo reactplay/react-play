@@ -16,7 +16,8 @@ export const FetchPlayCountByUser = {
     return { ...allPlaysByUser };
   },
 
-  getAllPlaysByUserByMonth(gte, lte) {
+  // Plays created from `from` (included) to `to` (excluded), e.g. the first day of the next month
+  getAllPlaysByUserByMonth(from, to) {
     return {
       ...allPlaysByUser,
       where: {
@@ -25,13 +26,13 @@ export const FetchPlayCountByUser = {
           conditions: [
             {
               field: 'created_at',
-              operator: 'lte',
-              value: lte
+              operator: 'lt',
+              value: to
             },
             {
               field: 'created_at',
               operator: 'gte',
-              value: gte
+              value: from
             }
           ]
         }
