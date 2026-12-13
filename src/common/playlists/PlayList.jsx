@@ -11,6 +11,7 @@ import DynamicBanner from './DynamicBanner';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { ParseQuery, QueryDBTranslator } from 'common/search/search-helper';
 import { getPlaysByFilter } from 'common/services/plays';
+import { getLocalPlays } from './localPlaysFallback';
 
 const PlayList = () => {
   const [randomPlay, setRandomPlay] = useState({});
@@ -43,11 +44,11 @@ const PlayList = () => {
       try {
         res = await getPlaysByFilter(translatedQuery, sortBy);
       } catch (error) {
-        // The request failed (e.g. a network error): show an error instead of the loader forever
-        setLoadError(true);
-        setLoading(false);
-
-        return;
+        // Fall back to locally exported plays when the backend is unavailable
+        const localPlays = getLocalPlays();
+        res = text
+          ? localPlays.filter((p) => p.name.toLowerCase().includes(text.toLowerCase()))
+          : localPlays;
       }
       const foundPlays = [];
       if (res) {

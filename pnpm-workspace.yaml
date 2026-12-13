@@ -1,0 +1,28 @@
+allowBuilds:
+  build: true
+permissions:
+  '@firebase/util':
+    build: false
+  '@parcel/watcher':
+    build: false
+  build:
+    skills: true
+  builds:
+    build: true
+    skills: true
+  core-js:
+    build: false
+  core-js-pure:
+    build: false
+  jss:
+    build: false
+  protobufjs:
+    build: false
+  puppeteer:
+    build: false
+  react-p5:
+    build: false
+  yarn:
+    build: false
+overrides:
+  'json-graphql-parser@0.1.9>axios': '^0.27.2'
