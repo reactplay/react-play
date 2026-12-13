@@ -1,6 +1,8 @@
 allowBuilds:
   build: true
 permissions:
+  '@firebase/util':
+    build: false
   '@parcel/watcher':
     build: false
   build:
