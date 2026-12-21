@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchContext } from './search-context';
 import './search.css';
 import { debounce } from 'lodash';
@@ -22,21 +22,36 @@ const SearchPlays = ({ reset, query, onChange }) => {
     setSearchText(query?.text || '');
   }, [query]);
 
-  // handleSearch function that passes the event handler into lodash's debounce function to add a delay of 500s after change in searchbar value and display search results.
-  const handleSearch = debounce((event) => {
-    event.preventDefault();
-    const { value } = event.target;
-    if (value) {
-      query.text = value;
-    } else {
-      delete query.text;
-    }
-    onChange(query);
-  }, 500);
+  // The debounced search must be created once: a new debounce on every render (i.e. every keystroke)
+  // gives each keystroke its own timer, so typing "react" searched 5 times instead of once.
+  // The refs give it the latest query and onChange.
+  const queryRef = useRef(query);
+  const onChangeRef = useRef(onChange);
+  queryRef.current = query;
+  onChangeRef.current = onChange;
+
+  // Search 500ms after the user stops typing
+  const handleSearch = useMemo(
+    () =>
+      debounce((value) => {
+        const currentQuery = queryRef.current;
+        if (value) {
+          currentQuery.text = value;
+        } else {
+          delete currentQuery.text;
+        }
+        onChangeRef.current(currentQuery);
+      }, 500),
+    []
+  );
+
+  // Don't search after the search box is gone
+  useEffect(() => () => handleSearch.cancel(), [handleSearch]);
 
   const handleChange = (event) => {
-    handleSearch(event);
-    setSearchText(event.target.value);
+    const { value } = event.target;
+    setSearchText(value);
+    handleSearch(value);
   };
 
   return (
