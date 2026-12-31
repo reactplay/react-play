@@ -11,7 +11,6 @@ import thumbPlay from 'images/thumb-play.png';
 import { getProdUrl } from 'common/utils/commonUtils';
 import { loadCoverImage } from 'common/utils/coverImageUtil';
 import PlayErrorBoundary from 'common/playlists/PlayErrorBoundary';
-import { findLocalPlayBySlug } from './localPlaysFallback';
 
 function PlayMeta() {
   const [loading, setLoading] = useState(true);
@@ -68,22 +67,12 @@ function PlayMeta() {
     submit(FetchPlaysBySlugAndUser(playname, username))
       .then((res) => {
         const play_obj = res[0];
-        if (!play_obj) {
-          throw new Error('Play not found in backend response');
-        }
         play_obj.title_name = toTitleCaseTrimmed(play_obj.name);
         setPlay(play_obj);
         processCoverImage(play_obj);
         // setLoading(false);
       })
       .catch((err) => {
-        const localPlay = findLocalPlayBySlug(playname);
-        if (localPlay) {
-          setPlay(localPlay);
-          processCoverImage(localPlay);
-
-          return;
-        }
         setIsError(true);
         setLoading(false);
 

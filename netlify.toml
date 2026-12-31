@@ -1,5 +1,5 @@
 [build]
-command = "touch src/plays/index.js && react-scripts build"
+command = "npm run build"
 publish = "build"
 
 [build.environment]
