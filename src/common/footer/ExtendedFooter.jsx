@@ -8,6 +8,7 @@ import { IoAddSharp, IoLogoRss } from 'react-icons/io5';
 import { MdManageSearch } from 'react-icons/md';
 import { Link } from 'react-router-dom';
 import BackToTop from 'common/components/BackToTop';
+import NetlifyIcon from '../../images/NetlifySvg.svg';
 
 const ExtendedFooter = () => {
   const { showShareModal, setShowShareModal } = useSearchContext();
@@ -161,10 +162,7 @@ const ExtendedFooter = () => {
               <p className="mt-4 mx-auto">
                 <a className="inline-block" href="https://www.netlify.com">
                   {' '}
-                  <img
-                    alt="Deploys by Netlify"
-                    src="https://www.netlify.com/v3/img/global/badges/netlify-color-accent.svg"
-                  />{' '}
+                  <img alt="Deploys by Netlify" src={NetlifyIcon} />{' '}
                 </a>
               </p>
             </div>
